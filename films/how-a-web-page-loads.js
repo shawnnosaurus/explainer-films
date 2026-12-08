@@ -4,9 +4,10 @@ window.FILMS = window.FILMS || {};
 window.FILMS['how-a-web-page-loads'] = {
   title: 'How a web page loads',
   unit: 'Part',
-  // Set a voice before running scripts/voice.mjs. See skills/explainer-film/voice.md.
+  // Draft default. The MP4 in examples/videos/ was exported with OmniVoice (CC-BY-NC).
   voice: { engine: 'say', voice: 'Daniel', rate: 185 },
   fonts: ['DM Sans:wght@500;700', 'JetBrains Mono:wght@500'],
+  music: true,
   chapters: [
     { scene: 'overview', label: 'How a web page loads', beats: [
       { say: 'What happens between typing a web address and seeing the page?', show: 'title' },

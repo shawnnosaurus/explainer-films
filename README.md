@@ -4,7 +4,18 @@ Narrated 3D explainer films made from your own documents, with a coding agent do
 
 Everything runs on your machine. Nothing is uploaded, and the voice engines are local.
 
-A sample film ships in this repo: `how-a-web-page-loads`, made from `examples/how-a-web-page-loads.md`.
+Two sample films ship in this repo, with exported MP4s under `examples/videos/`:
+
+| Film | Source | Video |
+| --- | --- | --- |
+| How a web page loads | `examples/how-a-web-page-loads.md` | [how-a-web-page-loads.mp4](examples/videos/how-a-web-page-loads.mp4) |
+| How a pull request works | `examples/how-a-pull-request-works.md` | [how-a-pull-request-works.mp4](examples/videos/how-a-pull-request-works.mp4) |
+
+<video src="examples/videos/how-a-web-page-loads.mp4" controls preload="metadata" width="720"></video>
+
+<video src="examples/videos/how-a-pull-request-works.mp4" controls preload="metadata" width="720"></video>
+
+The MP4 narration uses OmniVoice (CC-BY-NC), so these demos are for non-commercial use. The film scripts default to macOS `say` for local drafts.
 
 ## What you need
 
@@ -21,7 +32,7 @@ cd explainer-films
 python3 -m http.server 8770 --bind 127.0.0.1
 ```
 
-Open http://127.0.0.1:8770/player.html?film=how-a-web-page-loads to watch the sample film, made from `examples/how-a-web-page-loads.md`. It has no voiceover until you run `node scripts/voice.mjs how-a-web-page-loads` (on a Mac; it uses the built-in Daniel voice).
+Open http://127.0.0.1:8770/player.html?film=how-a-web-page-loads (or `how-a-pull-request-works`) to play a sample in the interactive player. On a Mac, `node scripts/voice.mjs <id>` adds a draft voiceover with the built-in Daniel voice.
 
 To make your own, open this folder in your coding agent (in a second terminal, keep the server running) and ask for a film, for example:
 
@@ -56,6 +67,6 @@ Browse the 3D Style Atlas at http://127.0.0.1:8770/vendor/atlas/index.html while
 ## Licences
 
 - three.js: MIT, `vendor/three/LICENSE`.
-- 3D Style Atlas: no licence file; used and shared here with its owner's permission. See `vendor/atlas/NOTICE.md`.
+- 3D Style Atlas: see `vendor/atlas/NOTICE.md` for the upstream source and local changes.
 - Fonts: SIL Open Font Licence 1.1.
 - Voices: each engine has its own terms. macOS `say` voices are for drafts. OmniVoice (CC-BY-NC) is not for commercial published films. KittenTTS, Kokoro and Qwen3-TTS are Apache-2.0. The table in `voice.md` has the details.
