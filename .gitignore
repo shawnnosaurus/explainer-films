@@ -1,0 +1,5 @@
+.DS_Store
+.playwright-cli/
+exports/
+voice-samples/*/
+!voice-samples/example/

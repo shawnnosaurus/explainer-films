@@ -1,0 +1,80 @@
+<!doctype html><html lang="en-GB"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Voice samples: example</title>
+<link rel="icon" href="../../favicon.ico" sizes="any">
+<style>
+body{font:15px/1.55 system-ui,sans-serif;max-width:980px;margin:32px auto;padding:0 18px;background:#14161b;color:#eef1f5}
+h1{margin:0 0 4px;font-size:26px}.lead{color:#a3acb9;margin:0 0 20px}
+.brief,.text{background:#1b1f27;border:1px solid #333a46;border-radius:10px;padding:12px 16px;margin:10px 0}
+.k{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:#a78bfa;font-weight:700;margin-bottom:2px}
+.c{background:#1f232b;border:1px solid #333a46;border-radius:10px;padding:14px 16px;margin:14px 0}
+.c header{display:flex;align-items:center;gap:10px}.c h2{font-size:17px;margin:0;flex:1}
+.num{width:26px;height:26px;border-radius:50%;background:#5b3fd1;display:grid;place-items:center;font-weight:700;font-size:13px}
+.sc{font-size:12px;font-weight:700;border-radius:99px;padding:2px 10px}.ok{background:#14532d;color:#86efac}.draft{background:#4a3a12;color:#fcd34d}.no{background:#4c1d1d;color:#fca5a5}
+.m{color:#a3acb9;font-size:13px;margin:6px 0}.c p{margin:6px 0}code{color:#ffb37a;font-size:12.5px}audio{width:100%;margin:8px 0 4px}
+.h{color:#cdd3dc;font-size:13.5px;margin:4px 0}.h .sc{margin-right:6px}q{color:#eef1f5}
+.use{display:flex;align-items:center;gap:10px;margin-top:8px;flex-wrap:wrap}
+button{background:#ff8a3d;color:#1a1208;border:0;border-radius:6px;padding:6px 12px;font-weight:700;cursor:pointer}button.done{background:#86efac}
+.err{color:#f87171}footer{color:#7d8694;font-size:13px;margin:26px 0}
+</style>
+<h1>Voice samples</h1>
+<p class="lead">The same passage in each candidate voice. Listen, tell Claude which you like and why, and it narrows down from there. "Use this voice" copies the setting for the film's script.</p>
+<div class="brief"><div class="k">Voice brief</div>A calm, clear British narrator for a short technical explainer aimed at new starters. Unhurried, friendly but not salesy, and steady on acronyms such as TCP and TLS.</div>
+<div class="text"><div class="k">Passage</div>TCP sets up a reliable connection with a three-way handshake. Then TLS agrees encryption keys and checks the server's certificate, so nobody in between can read the traffic.</div>
+<article class="c">
+  <header><span class="num">1</span><h2>say-daniel</h2></header>
+  <div class="m"><code>say:Daniel@185</code> · 10.4 s</div>
+  <p>Built into macOS, nothing to install. Quick to make, so good for drafting and timing a film.</p>
+  <audio controls preload="none" src="say-daniel.wav"></audio>
+  <div class="h"><span class="sc ok">100% match</span> Heard: <q>TCP sets up a reliable connection with a three-way handshake. Then TLS agrees encryption keys and checks the server's certificate, so nobody in between can read the traffic.</q></div>
+  <div class="use"><button data-v="voice: {engine: 'say', voice: 'Daniel', rate: 185},">Use this voice</button><code>voice: {engine: 'say', voice: 'Daniel', rate: 185},</code></div>
+</article>
+<article class="c">
+  <header><span class="num">2</span><h2>say-kate</h2></header>
+  <div class="m"><code>say:Kate (Enhanced)@180</code> · 10.1 s</div>
+  <p>Built into macOS once the enhanced voice is downloaded. Smoother than Daniel.</p>
+  <audio controls preload="none" src="say-kate.wav"></audio>
+  <div class="h"><span class="sc ok">98% match</span> Heard: <q>TCP sets up a reliable connection with a 3-way handshake. Venti LS agrees encryption keys and checks the server's certificate, so nobody in between can read the traffic.</q></div>
+  <div class="use"><button data-v="voice: {engine: 'say', voice: 'Kate (Enhanced)', rate: 180},">Use this voice</button><code>voice: {engine: 'say', voice: 'Kate (Enhanced)', rate: 180},</code></div>
+</article>
+<article class="c">
+  <header><span class="num">3</span><h2>kitten-5-m</h2></header>
+  <div class="m"><code>voicestudio:kittentts:expr-voice-5-m</code> · 13.8 s</div>
+  <p>KittenTTS: small and fast, runs on the CPU. American accent, so it misses the brief, but it is very clear.</p>
+  <audio controls preload="none" src="kitten-5-m.wav"></audio>
+  <div class="h"><span class="sc ok">100% match</span> Heard: <q>TCP sets up a reliable connection with a three-way handshake. Then TLS agrees encryption keys and checks the server's certificate so nobody in between can read the traffic.</q></div>
+  <div class="use"><button data-v="voice: {engine: 'voicestudio', model: 'kittentts', preset: 'expr-voice-5-m'},">Use this voice</button><code>voice: {engine: 'voicestudio', model: 'kittentts', preset: 'expr-voice-5-m'},</code></div>
+</article>
+<article class="c">
+  <header><span class="num">4</span><h2>kitten-3-f</h2></header>
+  <div class="m"><code>voicestudio:kittentts:expr-voice-3-f</code> · 13.1 s</div>
+  <p>KittenTTS female voice, same engine.</p>
+  <audio controls preload="none" src="kitten-3-f.wav"></audio>
+  <div class="h"><span class="sc ok">99% match</span> Heard: <q>TCP sets up a reliable connection with a three-way handshake. Then TLS agrees encryption keys and checks the server certificate so nobody in between can read the traffic.</q></div>
+  <div class="use"><button data-v="voice: {engine: 'voicestudio', model: 'kittentts', preset: 'expr-voice-3-f'},">Use this voice</button><code>voice: {engine: 'voicestudio', model: 'kittentts', preset: 'expr-voice-3-f'},</code></div>
+</article>
+<article class="c">
+  <header><span class="num">5</span><h2>omni-uk-m-young</h2></header>
+  <div class="m"><code>voicestudio:omnivoice:male, young adult, moderate pitch, british accent#7</code> · 10.1 s</div>
+  <p>OmniVoice, designed from the brief's keywords. Closest to the brief.</p>
+  <audio controls preload="none" src="omni-uk-m-young.wav"></audio>
+  <div class="h"><span class="sc ok">98% match</span> Heard: <q>TCP sets up a reliable connection with a three-way handshake. Then TLS agrees encryption keys and checks the service certificate, so nobody in between can read the traffic.</q></div>
+  <div class="use"><button data-v="voice: {engine: 'voicestudio', model: 'omnivoice', instruct: 'male,  young adult,  moderate pitch,  british accent', seed: 7},">Use this voice</button><code>voice: {engine: 'voicestudio', model: 'omnivoice', instruct: 'male,  young adult,  moderate pitch,  british accent', seed: 7},</code></div>
+</article>
+<article class="c">
+  <header><span class="num">6</span><h2>omni-uk-f-middle</h2></header>
+  <div class="m"><code>voicestudio:omnivoice:female, middle-aged, moderate pitch, british accent#3</code> · 10.1 s</div>
+  <p>OmniVoice, the same brief as a female voice.</p>
+  <audio controls preload="none" src="omni-uk-f-middle.wav"></audio>
+  <div class="h"><span class="sc ok">98% match</span> Heard: <q>TCP sets up a reliable connection with a three-way handshake. Then TLS agrees encryption keys and checks the service certificate so nobody in between can read the traffic.</q></div>
+  <div class="use"><button data-v="voice: {engine: 'voicestudio', model: 'omnivoice', instruct: 'female,  middle-aged,  moderate pitch,  british accent', seed: 3},">Use this voice</button><code>voice: {engine: 'voicestudio', model: 'omnivoice', instruct: 'female,  middle-aged,  moderate pitch,  british accent', seed: 3},</code></div>
+</article>
+<article class="c">
+  <header><span class="num">7</span><h2>omni-uk-m-low</h2></header>
+  <div class="m"><code>voicestudio:omnivoice:male, middle-aged, low pitch, british accent#5</code> · 9.9 s</div>
+  <p>OmniVoice, older and lower. A different seed gives a different take on the same keywords.</p>
+  <audio controls preload="none" src="omni-uk-m-low.wav"></audio>
+  <div class="h"><span class="sc ok">92% match</span> Heard: <q>TCP sets up a rely upon action with a three-way handshake. Then TLS agrees encryption keys and checks the service certificate, so nobody in between can read the traffic.</q></div>
+  <div class="use"><button data-v="voice: {engine: 'voicestudio', model: 'omnivoice', instruct: 'male,  middle-aged,  low pitch,  british accent', seed: 5},">Use this voice</button><code>voice: {engine: 'voicestudio', model: 'omnivoice', instruct: 'male,  middle-aged,  low pitch,  british accent', seed: 5},</code></div>
+</article>
+<footer>Made by scripts/voice-samples.mjs from example.json. The match is speech-to-text against the passage: a low score points at a stutter, a dropped word or a garbled name.</footer>
+<script>document.addEventListener('click', e => { const b = e.target.closest('button[data-v]'); if (!b) return; navigator.clipboard.writeText(b.dataset.v).then(() => { b.textContent = 'Copied'; b.classList.add('done'); setTimeout(() => { b.textContent = 'Use this voice'; b.classList.remove('done'); }, 1600); }); });</script>
+</html>

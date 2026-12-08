@@ -1,0 +1,232 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>Explainer film</title>
+<link rel="icon" href="favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<style>
+  :root { --bg:#14161b; --card:#1f232b; --text:#eef1f5; --muted:#a3acb9; --accent:#e8743b; --line:#333a46; }
+  * { box-sizing: border-box; }
+  html, body { margin:0; background:var(--bg); color:var(--text); font:14px/1.4 system-ui, sans-serif; }
+  body.still { background:#000; overflow:hidden; }
+  #wrap { max-width: calc((100vh - 130px) * 16 / 9); margin: 0 auto; padding: 10px 16px; }
+  body.still #wrap { max-width:none; padding:0; }
+  canvas#c { display:block; width:100%; aspect-ratio:16/9; background:#000; border-radius:6px; cursor:pointer; user-select:none; }
+  body.still canvas#c { width:100vw; height:100vh; border-radius:0; }
+  body.sheet canvas#c { position:absolute; left:-99999px; }
+  #sheet { display:none; width:100%; }
+  body.sheet #sheet { display:block; }
+  #bar { display:flex; flex-wrap:wrap; gap:8px 14px; align-items:center; margin-top:10px; background:var(--card); border:1px solid var(--line); border-radius:8px; padding:8px 12px; }
+  #chapters { display:flex; flex-wrap:wrap; gap:6px; margin-top:8px; }
+  body.still #bar, body.still #msg, body.still #chapters, body.sheet #bar, body.sheet #chapters { display:none; }
+  button { background:var(--bg); color:var(--text); border:1px solid var(--line); border-radius:6px; padding:5px 10px; font:inherit; cursor:pointer; }
+  button:hover { border-color:var(--accent); }
+  #play { min-width:64px; border-color:var(--accent); }
+  #scrub { flex:1 1 240px; accent-color:var(--accent); }
+  #time { font-variant-numeric:tabular-nums; color:var(--muted); min-width:110px; }
+  label { color:var(--muted); display:inline-flex; gap:4px; align-items:center; }
+  #msg { color:var(--muted); margin-top:6px; font-size:13px; min-height:1.4em; }
+  .err { color:#f87171 !important; }
+  select { background:var(--bg); color:var(--text); border:1px solid var(--line); border-radius:6px; padding:4px 6px; font:inherit; }
+  #wrap:fullscreen { max-width:none; width:100vw; height:100vh; padding:0; background:#000; display:flex; flex-direction:column; }
+  #wrap:fullscreen canvas#c { flex:1 1 auto; min-height:0; width:100%; height:auto; aspect-ratio:auto; object-fit:contain; border-radius:0; }
+  #wrap:fullscreen #bar { margin:0; border-radius:0; border-width:1px 0 0; }
+  #wrap:fullscreen #chapters, #wrap:fullscreen #msg { display:none; }
+</style>
+</head>
+<body>
+<div id="wrap">
+  <canvas id="c" width="1920" height="1080"></canvas>
+  <canvas id="sheet"></canvas>
+  <div id="bar">
+    <button id="back10" title="Back 10 seconds (J)">&laquo; 10 s</button>
+    <button id="play">Play</button>
+    <button id="fwd10" title="Forward 10 seconds (L)">10 s &raquo;</button>
+    <input id="scrub" type="range" min="0" max="10000" value="0">
+    <span id="time">0:00 / 0:00</span>
+    <label><input id="snd" type="checkbox" checked> Sound</label>
+    <label id="voLabel" hidden><input id="vo" type="checkbox" checked> Voice</label>
+    <label><input id="caps" type="checkbox" checked> Captions</label>
+    <label>Speed <select id="rate"><option value="0.75">0.75×</option><option value="1" selected>1×</option><option value="1.25">1.25×</option><option value="1.5">1.5×</option><option value="2">2×</option></select></label>
+    <button id="rec" title="Plays the film from the start in real time and saves it">Export video</button>
+    <button id="fs" title="Fullscreen (F)">Fullscreen</button>
+  </div>
+  <div id="chapters"></div>
+  <div id="msg"></div>
+</div>
+<script src="vendor/atlas/kit/stage.js"></script>
+<script src="vendor/atlas/kit/sound.js"></script>
+<script src="lib/fonts.js"></script>
+<script src="lib/audio-scheduler.js"></script>
+<script src="lib/panels.js"></script>
+<script src="lib/film.js"></script>
+<script src="lib/art-pass.js"></script>
+<script src="lib/scene-kit.js"></script>
+<script src="lib/film-music.js"></script>
+<script src="scenes/index.js"></script>
+<script type="module">
+// URL options: film=<id> (films/<id>.js)   t=<seconds>   still=1 (one frame, page title "ready")
+//              sheet=1 (contact sheet: one frame per beat; &chapter=<n> for one chapter)   voice=0   captions=0
+const q = new URLSearchParams(location.search), $ = id => document.getElementById(id);
+const msg = (t, err) => { $('msg').textContent = t; $('msg').classList.toggle('err', !!err); };
+const still = q.get('still') === '1', sheet = q.get('sheet') === '1';
+if (still) document.body.classList.add('still');
+if (sheet) document.body.classList.add('sheet');
+const load = src => new Promise((ok, no) => { const s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = () => no(new Error('Cannot load ' + src)); document.head.append(s); });
+
+window.THREE = await import('./vendor/three/three.module.js');
+const id = q.get('film') || 'how-a-web-page-loads';
+let film;
+try {
+  await FONTS.init('fonts/');
+  for (const f of window.SCENE_FILES || []) await load('scenes/' + f);
+  await load(`films/${id}.js`); film = FILMS[id];
+  if (!film) throw new Error(`films/${id}.js loaded, but it did not set FILMS['${id}'].`);
+  for (const art of new Set(film.chapters.map(c => c.art).filter(Boolean))) await load(`vendor/atlas/art/${art}.js`);
+}
+catch (e) { msg(e.message, true); throw e; }
+document.title = still || sheet ? 'loading' : `${film.title} - explainer`;
+
+// Voiceover: voice/<id>/manifest.json, made by scripts/voice.mjs (one clip per beat).
+let voice = null;
+if (q.get('voice') !== '0') {
+  try {
+    const res = await fetch(`voice/${id}/manifest.json`, { cache: 'no-cache' });
+    if (res.ok) {
+      const man = await res.json(), n = film.chapters.reduce((a, c) => a + c.beats.length, 0);
+      if (man.lines.length !== n) throw new Error(`The voiceover has ${man.lines.length} lines; the film has ${n} beats. Run: node scripts/voice.mjs ${id}`);
+      const ctx = SOUND.ctx();
+      const urls = man.lines.map(l => `voice/${id}/${l.file}?h=${l.hash}`);
+      const bufs = await Promise.all(urls.map(u => fetch(u).then(r => r.arrayBuffer()).then(b => ctx.decodeAudioData(b))));
+      voice = { bufs, durations: bufs.map(b => b.duration), name: man.voice, urls };
+    }
+  } catch (e) { msg(e.message, true); }
+}
+
+let S;
+try { S = await FILM.run($('c'), film, { voice, captions: q.get('captions') !== '0' }); }
+catch (e) { msg(e.message, true); document.title = 'error'; throw e; }
+window.S = S; window.FILM_ID = id;
+if (FONTS.missing.length) console.warn('Fonts loaded from Google Fonts (not in fonts/): ' + FONTS.missing.join(', ') + '. Run node scripts/fetch-fonts.mjs --film ' + id);
+if (still) { S.seek(+(q.get('t') || 0)); requestAnimationFrame(() => { document.title = 'ready'; }); }
+else if (sheet) drawSheet();
+else initPlayer();
+
+// A contact sheet: each beat at the moment its picture has settled, numbered, six to a row.
+function drawSheet() {
+  const only = q.get('chapter'), beats = S.beats.filter(b => only == null || b.c === +only), cols = 6, tw = 480, th = 270, pad = 8;
+  const cv = $('sheet'); cv.width = cols * (tw + pad) + pad; cv.height = Math.ceil(beats.length / cols) * (th + pad) + pad;
+  const g = cv.getContext('2d'); g.fillStyle = '#111'; g.fillRect(0, 0, cv.width, cv.height);
+  beats.forEach((b, k) => {
+    S.seek(b.start + Math.min(b.len - 0.2, b.lead + 1.6));
+    const x = pad + (k % cols) * (tw + pad), y = pad + Math.floor(k / cols) * (th + pad);
+    g.drawImage($('c'), x, y, tw, th);
+    g.fillStyle = 'rgba(0,0,0,0.7)'; g.fillRect(x, y, 92, 30); g.fillStyle = '#fff'; g.font = '600 18px system-ui'; g.fillText(`${b.c}.${b.k}  #${b.i}`, x + 8, y + 21);
+  });
+  requestAnimationFrame(() => { document.title = 'ready'; });
+}
+
+function initPlayer() {
+  let playing = false, t = +(q.get('t') || 0), t0 = 0, p0 = 0, stopSound = null, recording = null, recDest = null, rate = 1;
+  // The voice plays through one audio element per line, so a faster or slower speed keeps its pitch.
+  // They all feed one voice bus (gain and limiter), which the recorder can also listen to.
+  let vbus = null, clips = [], speaking = -1;
+  const voiceSetup = () => {
+    if (vbus || !voice) return; const ctx = SOUND.ctx(); vbus = AUDIO_SCHED.voiceBus(ctx, ctx.destination, 0.7);
+    clips = voice.urls.map(u => { const a = new Audio(u); a.preload = 'auto'; a.preservesPitch = true; ctx.createMediaElementSource(a).connect(vbus.input); return a; });
+  };
+  const hush = () => { if (speaking >= 0) clips[speaking].pause(); speaking = -1; };
+  // called every frame while the sound is on: the line under the playhead plays, in step with the film
+  const syncVoice = () => {
+    if (!stopSound || !voiced()) { hush(); return; }
+    const b = S.beatAt(t), at = b.start + b.lead, into = t - at, dur = voice.durations[b.i];
+    if (into < 0 || into >= dur - 0.02) { hush(); return; }
+    const a = clips[b.i];
+    if (speaking !== b.i) { hush(); speaking = b.i; a.currentTime = into; }
+    else if (Math.abs(a.currentTime - into) > 0.25) a.currentTime = into;
+    a.playbackRate = rate; if (a.paused) a.play().catch(() => {});
+  };
+  const fmt = x => `${Math.floor(x / 60)}:${String(Math.floor(x % 60)).padStart(2, '0')}`;
+  const voiced = () => !!voice && $('vo').checked;
+  const parts = FILM.parts(film);
+  const chapterButtons = () => { $('chapters').innerHTML = ''; film.chapters.forEach((ch, i) => { const b = document.createElement('button'); b.textContent = FILM.isPart(ch) ? `${parts.indexOf(ch) + 1}. ${ch.title}` : (ch.label || film.title) + (i ? ' (end)' : ''); b.onclick = () => { pause(); seekTo(ch.start + 0.05); }; $('chapters').append(b); }); };
+  const draw = () => { S.seek(t); $('scrub').value = Math.round(t / S.duration * 10000); $('time').textContent = `${fmt(t)} / ${fmt(S.duration)}`; };
+  const soundOff = () => { if (stopSound) { stopSound(); stopSound = null; } hush(); };
+  const soundOn = () => {
+    soundOff(); if (!$('snd').checked) return;
+    const v = voiced(), stops = [], beats = S.beats;
+    // music (a section per chapter, quieter under the voice) and a soft pop on each beat, scheduled a little at a time
+    const filmNow = () => p0 + rate * (performance.now() - t0) / 1000;
+    stops.push(AUDIO_SCHED.start(k => {
+      if (film.music !== false) FILM_MUSIC(k, film.chapters.map(c => ({ start: c.start, end: c.end })), v ? 0.45 : 0.75);
+      beats.forEach(b => { if (b.k === 0) k.play('chime', { t: b.start + 0.05, gain: 0.08, pitch: 1.2, music: true }); else k.play('pop', { t: b.start + 0.1, gain: 0.05, pitch: 1.3 }); });
+    }, filmNow, { tap: recDest, rate }));
+    if (v) { voiceSetup(); if (recDest) vbus.out.connect(recDest); stops.push(() => { hush(); if (recDest) try { vbus.out.disconnect(recDest); } catch (e) { /* not connected */ } }); }
+    stopSound = () => stops.forEach(f => f());
+  };
+  const play = () => { SOUND.ctx().resume(); if (t >= S.duration - 0.05) t = 0; playing = true; $('play').textContent = 'Pause'; t0 = performance.now(); p0 = t; soundOn(); };
+  const pause = () => { playing = false; $('play').textContent = 'Play'; soundOff(); };
+  // While the scrubber is dragged the sound stays off, and it restarts a moment after the last move.
+  let restart = null;
+  const seekTo = (x, dragging = false) => {
+    t = Math.max(0, Math.min(x, S.duration)); t0 = performance.now(); p0 = t;
+    if (playing) { clearTimeout(restart); soundOff(); if (dragging) restart = setTimeout(() => { if (playing) { t0 = performance.now(); p0 = t; soundOn(); } }, 300); else soundOn(); }
+    draw();
+  };
+  const tick = () => {
+    if (playing) { t = p0 + rate * (performance.now() - t0) / 1000; if (t >= S.duration) { t = S.duration; draw(); pause(); if (recording) recording.stop(); } draw(); syncVoice(); }
+    requestAnimationFrame(tick);
+  };
+  $('play').onclick = () => (playing ? pause() : play());
+  $('rate').onchange = e => { const now = playing ? p0 + rate * (performance.now() - t0) / 1000 : t; rate = +e.target.value; seekTo(now); };
+  const fullscreen = () => (document.fullscreenElement ? document.exitFullscreen() : $('wrap').requestFullscreen());
+  $('fs').onclick = fullscreen;
+  // On the picture: a click plays or pauses, a double-click toggles fullscreen.
+  let clickTimer = null;
+  $('c').addEventListener('click', () => { clearTimeout(clickTimer); clickTimer = setTimeout(() => (playing ? pause() : play()), 230); });
+  $('c').addEventListener('dblclick', e => { e.preventDefault(); clearTimeout(clickTimer); fullscreen(); });
+  document.addEventListener('fullscreenchange', () => { $('fs').textContent = document.fullscreenElement ? 'Exit fullscreen' : 'Fullscreen'; });
+  $('back10').onclick = () => seekTo(t - 10);
+  $('fwd10').onclick = () => seekTo(t + 10);
+  $('scrub').oninput = e => seekTo(e.target.value / 10000 * S.duration, true);
+  $('snd').onchange = () => (playing ? soundOn() : soundOff());
+  $('caps').onchange = () => { S.setCaptions($('caps').checked); draw(); };
+  if (voice) { $('voLabel').hidden = false; msg(`Voiceover: ${voice.name}, ${voice.bufs.length} lines.`); $('vo').onchange = () => { const b = S.beatAt(t), into = t - b.start; S.setVoice($('vo').checked ? voice : null); chapterButtons(); seekTo(S.beats[b.i].start + Math.min(into, S.beats[b.i].len - 0.1)); }; }
+  else msg(`No voiceover yet (node scripts/voice.mjs ${id}). Playing with estimated timing.`);
+  addEventListener('keydown', e => {
+    if (e.target.tagName === 'SELECT') return;
+    if (e.code === 'Space') { e.preventDefault(); playing ? pause() : play(); }
+    if (e.code === 'ArrowRight') { pause(); seekTo(t + (e.shiftKey ? 5 : 1)); }
+    if (e.code === 'ArrowLeft') { pause(); seekTo(t - (e.shiftKey ? 5 : 1)); }
+    if (e.code === 'KeyJ') seekTo(t - 10);
+    if (e.code === 'KeyL') seekTo(t + 10);
+    if (e.code === 'KeyF') fullscreen();
+  });
+
+  // Export: plays the film from the start in real time and records picture and sound. MP4 (H.264 and AAC) where the
+  // browser can record it (current Chrome and Edge), otherwise WebM. Keep the tab in front until it saves.
+  const TYPES = [['video/mp4;codecs=avc1.640028,mp4a.40.2', 'mp4'], ['video/mp4;codecs=avc1,mp4a', 'mp4'], ['video/mp4', 'mp4'], ['video/webm;codecs=vp9,opus', 'webm'], ['video/webm', 'webm']];
+  window.exportFormat = () => (TYPES.find(([m]) => MediaRecorder.isTypeSupported(m)) || [null, null]);
+  window.exportState = () => ({ recording: !!recording, t, duration: S.duration });
+  const startExport = () => {
+    if (recording) return;
+    $('rate').value = '1'; rate = 1; S.setCaptions($('caps').checked);
+    const ctx = SOUND.ctx(); ctx.resume(); recDest = ctx.createMediaStreamDestination();
+    const stream = new MediaStream([...$('c').captureStream(30).getVideoTracks(), ...recDest.stream.getAudioTracks()]);
+    const [type, ext] = window.exportFormat();
+    const rec = new MediaRecorder(stream, { mimeType: type, videoBitsPerSecond: 12e6, audioBitsPerSecond: 192e3 }), chunks = [];
+    rec.ondataavailable = e => e.data.size && chunks.push(e.data);
+    rec.onstop = () => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(chunks, { type: type.split(';')[0] })); a.download = `${id}.${ext}`; a.click(); recDest = null; recording = null; $('rec').textContent = 'Export video'; msg(`Saved ${id}.${ext} to your downloads.`); };
+    pause(); seekTo(0); recording = rec; rec.start(1000); $('rec').textContent = 'Exporting…'; msg(`Recording ${ext.toUpperCase()} in real time (${fmt(S.duration)}). Keep this tab in front until it saves.`); play();
+  };
+  window.startExport = startExport;
+  $('rec').onclick = startExport;
+  chapterButtons(); draw(); requestAnimationFrame(tick);
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,72 @@
+{
+  "brief": "A calm, clear British narrator for a short technical explainer aimed at new starters. Unhurried, friendly but not salesy, and steady on acronyms such as TCP and TLS.",
+  "text": "TCP sets up a reliable connection with a three-way handshake. Then TLS agrees encryption keys and checks the server's certificate, so nobody in between can read the traffic.",
+  "candidates": [
+    {
+      "name": "say-daniel",
+      "voice": {
+        "engine": "say",
+        "voice": "Daniel",
+        "rate": 185
+      },
+      "note": "Built into macOS, nothing to install. Quick to make, so good for drafting and timing a film."
+    },
+    {
+      "name": "say-kate",
+      "voice": {
+        "engine": "say",
+        "voice": "Kate (Enhanced)",
+        "rate": 180
+      },
+      "note": "Built into macOS once the enhanced voice is downloaded. Smoother than Daniel."
+    },
+    {
+      "name": "kitten-5-m",
+      "voice": {
+        "engine": "voicestudio",
+        "model": "kittentts",
+        "preset": "expr-voice-5-m"
+      },
+      "note": "KittenTTS: small and fast, runs on the CPU. American accent, so it misses the brief, but it is very clear."
+    },
+    {
+      "name": "kitten-3-f",
+      "voice": {
+        "engine": "voicestudio",
+        "model": "kittentts",
+        "preset": "expr-voice-3-f"
+      },
+      "note": "KittenTTS female voice, same engine."
+    },
+    {
+      "name": "omni-uk-m-young",
+      "voice": {
+        "engine": "voicestudio",
+        "model": "omnivoice",
+        "instruct": "male, young adult, moderate pitch, british accent",
+        "seed": 7
+      },
+      "note": "OmniVoice, designed from the brief's keywords. Closest to the brief."
+    },
+    {
+      "name": "omni-uk-f-middle",
+      "voice": {
+        "engine": "voicestudio",
+        "model": "omnivoice",
+        "instruct": "female, middle-aged, moderate pitch, british accent",
+        "seed": 3
+      },
+      "note": "OmniVoice, the same brief as a female voice."
+    },
+    {
+      "name": "omni-uk-m-low",
+      "voice": {
+        "engine": "voicestudio",
+        "model": "omnivoice",
+        "instruct": "male, middle-aged, low pitch, british accent",
+        "seed": 5
+      },
+      "note": "OmniVoice, older and lower. A different seed gives a different take on the same keywords."
+    }
+  ]
+}
