@@ -11,9 +11,9 @@ Two sample films ship in this repo, with exported MP4s under `examples/videos/`:
 | How a web page loads | `examples/how-a-web-page-loads.md` | [how-a-web-page-loads.mp4](examples/videos/how-a-web-page-loads.mp4) |
 | How a pull request works | `examples/how-a-pull-request-works.md` | [how-a-pull-request-works.mp4](examples/videos/how-a-pull-request-works.mp4) |
 
-<video src="examples/videos/how-a-web-page-loads.mp4" controls preload="metadata" width="720"></video>
+<video src="examples/videos/how-a-web-page-loads.mp4" controls playsinline preload="metadata" style="width:100%;max-width:720px;height:auto;display:block"></video>
 
-<video src="examples/videos/how-a-pull-request-works.mp4" controls preload="metadata" width="720"></video>
+<video src="examples/videos/how-a-pull-request-works.mp4" controls playsinline preload="metadata" style="width:100%;max-width:720px;height:auto;display:block;margin-top:1rem"></video>
 
 The MP4 narration uses OmniVoice (CC-BY-NC), so these demos are for non-commercial use. The film scripts default to macOS `say` for local drafts.
 
