@@ -1,6 +1,6 @@
 # Explainer films
 
-Narrated 3D explainer films made from your own documents, with Claude Code doing most of the work. You give Claude the source material; it drafts an outline, proposes a look for each part from 101 scene styles and 100 art styles, writes the script and scenes, voices it, checks every frame and exports an MP4.
+Narrated 3D explainer films made from your own documents, with a coding agent doing most of the work. You give it the source material; it drafts an outline, proposes a look for each part from 101 scene styles and 100 art styles, writes the script and scenes, voices it, checks every frame and exports an MP4.
 
 Everything runs on your machine. Nothing is uploaded, and the voice engines are local.
 
@@ -8,11 +8,11 @@ A sample film ships in this repo: `how-a-web-page-loads`, made from `examples/ho
 
 ## What you need
 
-- Claude Code.
+- A coding agent that can follow project skills (Claude Code, Cursor, Codex, and similar).
 - Node.js 18 or later and Python 3 (macOS has Python; Node comes from [nodejs.org](https://nodejs.org)).
 - Chrome or Edge, for watching and exporting.
-- A voice engine. On a Mac, the built-in `say` voices work straight away for drafts. For a film you will publish, use a permissively licensed engine: see `.claude/skills/explainer-film/voice.md`.
-- Optional: `playwright-cli`, so Claude can look at the frames and export by itself. Without it, Claude asks you to look and to click Export.
+- A voice engine. On a Mac, the built-in `say` voices work straight away for drafts. For a film you will publish, use a permissively licensed engine: see `skills/explainer-film/voice.md`.
+- Optional: `playwright-cli`, so the agent can look at the frames and export by itself. Without it, the agent asks you to look and to click Export.
 
 ## Start
 
@@ -23,11 +23,11 @@ python3 -m http.server 8770 --bind 127.0.0.1
 
 Open http://127.0.0.1:8770/player.html?film=how-a-web-page-loads to watch the sample film, made from `examples/how-a-web-page-loads.md`. It has no voiceover until you run `node scripts/voice.mjs how-a-web-page-loads` (on a Mac; it uses the built-in Daniel voice).
 
-To make your own, start Claude Code in this folder (in a second terminal) and ask for a film, for example:
+To make your own, open this folder in your coding agent (in a second terminal, keep the server running) and ask for a film, for example:
 
 > Make an explainer film from docs/onboarding.md for new starters, about five minutes.
 
-The `explainer-film` skill takes Claude through seven steps and stops for your say at each choice: the outline, the styles, the voice, your review of the cut, and the export.
+The `explainer-film` skill takes the agent through seven steps and stops for your say at each choice: the outline, the styles, the voice, your review of the cut, and the export.
 
 ## The player
 
@@ -37,7 +37,7 @@ URL options: `film=<id>`, `t=<seconds>`, `voice=0`, `captions=0`, `still=1` (one
 
 ## Styles
 
-Browse the 3D Style Atlas at http://127.0.0.1:8770/vendor/atlas/index.html while the server runs, or on GitHub Pages at https://shawnnosaurus.github.io/explainer-films/vendor/atlas/ once Pages is enabled. Each card plays a short sample. Tell Claude which ones you like, or let it propose some per part. A scene style is rebuilt for your content, keeping its materials, light and camera; an art style is a shader drawn over a chapter, such as charcoal or linocut.
+Browse the 3D Style Atlas at http://127.0.0.1:8770/vendor/atlas/index.html while the server runs, or on GitHub Pages at https://shawnnosaurus.github.io/explainer-films/vendor/atlas/ once Pages is enabled. Each card plays a short sample. Tell the agent which ones you like, or let it propose some per part. A scene style is rebuilt for your content, keeping its materials, light and camera; an art style is a shader drawn over a chapter, such as charcoal or linocut.
 
 ## What is in the folder
 
@@ -50,7 +50,8 @@ Browse the 3D Style Atlas at http://127.0.0.1:8770/vendor/atlas/index.html while
 | `voice/<id>/` | A film's voiced lines and their manifest. |
 | `vendor/` | Third-party code: three.js 0.187.0 (MIT) and the 3D Style Atlas (see `vendor/atlas/NOTICE.md`). |
 | `fonts/` | Fonts downloaded from Google Fonts (SIL Open Font Licence). |
-| `.claude/skills/explainer-film/` | The skill Claude follows. |
+| `skills/explainer-film/` | The skill the agent follows. |
+| `AGENTS.md` | Short pointer so any coding agent picks up the skill. |
 
 ## Licences
 

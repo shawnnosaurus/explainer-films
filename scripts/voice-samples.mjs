@@ -58,7 +58,7 @@ button{background:#ff8a3d;color:#1a1208;border:0;border-radius:6px;padding:6px 1
 .err{color:#f87171}footer{color:#7d8694;font-size:13px;margin:26px 0}
 </style>
 <h1>Voice samples</h1>
-<p class="lead">The same passage in each candidate voice. Listen, tell Claude which you like and why, and it narrows down from there. "Use this voice" copies the setting for the film's script.</p>
+<p class="lead">The same passage in each candidate voice. Listen, tell the agent which you like and why, and it narrows down from there. "Use this voice" copies the setting for the film's script.</p>
 ${set.brief ? `<div class="brief"><div class="k">Voice brief</div>${esc(set.brief)}</div>` : ''}
 <div class="text"><div class="k">Passage</div>${esc(set.text)}</div>
 ${rows.map(card).join('\n')}

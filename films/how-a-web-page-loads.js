@@ -4,7 +4,7 @@ window.FILMS = window.FILMS || {};
 window.FILMS['how-a-web-page-loads'] = {
   title: 'How a web page loads',
   unit: 'Part',
-  // Set a voice before running scripts/voice.mjs. See .claude/skills/explainer-film/voice.md.
+  // Set a voice before running scripts/voice.mjs. See skills/explainer-film/voice.md.
   voice: { engine: 'say', voice: 'Daniel', rate: 185 },
   fonts: ['DM Sans:wght@500;700', 'JetBrains Mono:wght@500'],
   chapters: [

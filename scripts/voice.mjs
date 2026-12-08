@@ -17,7 +17,7 @@ if (!id) { console.error('Usage: node scripts/voice.mjs <film-id> [--force | --r
 const ctx = { window: {} }; vm.createContext(ctx);
 vm.runInContext(fs.readFileSync(path.join(root, 'films', `${id}.js`), 'utf8'), ctx);
 const film = ctx.window.FILMS[id], rules = ctx.window.FILM_PRONOUNCE || [];
-if (!film.voice) { console.error(`films/${id}.js has no voice. Add one (see .claude/skills/explainer-film/voice.md).`); process.exit(1); }
+if (!film.voice) { console.error(`films/${id}.js has no voice. Add one (see skills/explainer-film/voice.md).`); process.exit(1); }
 const voice = film.voice, check = checker(voice), name = label(voice);
 // Code names like UserService.Api or NotFoundException read better split into words.
 const speakable = s => rules.reduce((t, [re, to]) => t.replace(re, to), s).replace(/(\w)\.(?=[A-Z])/g, '$1 ').replace(/([a-z])([A-Z])/g, '$1 $2');
