@@ -37,7 +37,7 @@ URL options: `film=<id>`, `t=<seconds>`, `voice=0`, `captions=0`, `still=1` (one
 
 ## Styles
 
-Browse the 3D Style Atlas at http://127.0.0.1:8770/vendor/atlas/index.html while the server runs (or on GitHub Pages at `/vendor/atlas/` once this repo is published). Each card plays a short sample. Tell Claude which ones you like, or let it propose some per part. A scene style is rebuilt for your content, keeping its materials, light and camera; an art style is a shader drawn over a chapter, such as charcoal or linocut.
+Browse the 3D Style Atlas at http://127.0.0.1:8770/vendor/atlas/index.html while the server runs, or on GitHub Pages at https://shawnnosaurus.github.io/explainer-films/vendor/atlas/ once Pages is enabled. Each card plays a short sample. Tell Claude which ones you like, or let it propose some per part. A scene style is rebuilt for your content, keeping its materials, light and camera; an art style is a shader drawn over a chapter, such as charcoal or linocut.
 
 ## What is in the folder
 
